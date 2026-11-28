@@ -1,119 +1,173 @@
 
-<div class="card" id="privateCodes">
-  <h2>🔐 ALL KAYE — أكوادي الخاصة</h2>
-  <input id="codeName" placeholder="اسم الكود">
-  <input id="codeValue" placeholder="الكود ديالك">
-  <button onclick="addCode()">حفظ الكود</button>
-  <div id="codeList"></div>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAJA GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101522;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+}
+.container{max-width:450px;margin:auto}
+.card{
+  background:#202b40;
+  padding:22px;
+  border-radius:18px;
+  margin-bottom:20px;
+}
+h1,h2{text-align:center}
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:0;
+  border-radius:9px;
+  background:#111827;
+  color:white;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#3182ce;
+  color:white;
+  font-weight:bold;
+  margin-top:10px;
+}
+.admin{background:#111827}
+.user{
+  background:#303e55;
+  padding:12px;
+  border-radius:8px;
+  margin:8px 0;
+}
+.info{color:#aabbd2;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+<h1>🎮 RAJA GAMES</h1>
+<p class="info" style="text-align:center">
+مرحبا بك في منصتنا التجريبية
+</p>
+
+<h2>إنشاء حساب</h2>
+
+<input id="username"
+placeholder="اسم المستخدم">
+
+<input id="password"
+type="password"
+placeholder="كلمة مرور تجريبية">
+
+<button onclick="register()">
+إنشاء الحساب
+</button>
+
+<p id="message"></p>
+</div>
+
+<div class="card admin">
+<h2>🔐 ADMIN PANEL</h2>
+
+<input id="adminPass"
+type="password"
+placeholder="كلمة سر الإدارة">
+
+<button onclick="adminLogin()">
+دخول Admin
+</button>
+
+<div id="dashboard" hidden>
+<h3>الحسابات التجريبية</h3>
+<div id="users"></div>
+
+<button onclick="deleteAll()">
+حذف جميع الحسابات
+</button>
+</div>
+</div>
+
 </div>
 
 <script>
-const CODE_KEY = "my_private_codes";
+const ADMIN_PASSWORD = "DEMO2468";
 
-function getCodes(){
-  return JSON.parse(localStorage.getItem(CODE_KEY)||"[]");
+function getUsers(){
+ return JSON.parse(
+ localStorage.getItem("demoUsers") || "[]"
+ );
 }
 
-function addCode(){
-  const name = document.getElementById("codeName").value.trim();
-  const value = document.getElementById("codeValue").value.trim();
+function register(){
+ const name=document.getElementById("username").value.trim();
+ const pass=document.getElementById("password").value;
+ const msg=document.getElementById("message");
 
-  if(!name || !value){
-    alert("عمر الخانات بجوج");
-    return;
-  }
+ if(name.length<3 || pass.length<4){
+  msg.textContent="دخل اسم وكلمة مرور تجريبية صحيحة.";
+  return;
+ }
 
-  const codes = getCodes();
-  codes.push({name,value});
-  localStorage.setItem(CODE_KEY,JSON.stringify(codes));
+ let users=getUsers();
 
-  document.getElementById("codeName").value="";
-  document.getElementById("codeValue").value="";
-  showCodes();
+ if(users.some(u=>u.name.toLowerCase()===name.toLowerCase())){
+  msg.textContent="هاد الاسم موجود من قبل.";
+  return;
+ }
+
+ users.push({name:name});
+ localStorage.setItem("demoUsers",JSON.stringify(users));
+
+ document.getElementById("password").value="";
+ msg.textContent="تم إنشاء الحساب التجريبي بنجاح!";
 }
 
-function showCodes(){
-  const box=document.getElementById("codeList");
-  box.replaceChildren();
+function adminLogin(){
+ const pass=document.getElementById("adminPass").value;
 
-  getCodes().forEach((code,index)=>{
-    const item=document.createElement("div");
-    item.className="card";
+ if(pass!==ADMIN_PASSWORD){
+  alert("كلمة سر الإدارة خاطئة");
+  return;
+ }
 
-    const title=document.createElement("h3");
-    title.textContent=code.name;
-
-    const value=document.createElement("p");
-    value.textContent=code.value;
-
-    const del=document.createElement("button");
-    del.textContent="حذف";
-    del.onclick=()=>{
-      const codes=getCodes();
-      codes.splice(index,1);
-      localStorage.setItem(CODE_KEY,JSON.stringify(codes));
-      showCodes();
-    };
-
-    item.append(title,value,del);
-    box.appendChild(item);
-  });
+ document.getElementById("dashboard").hidden=false;
+ showUsers();
 }
 
-showCodes();
-</script
-aceholder="مثال: Blox Fruits">
+function showUsers(){
+ const box=document.getElementById("users");
+ const users=getUsers();
 
-    <label for="server">رابط السيرفر أو الكود</label>
-    <input id="server" placeholder="لصق رابط Roblox أو الكود هنا">
+ box.innerHTML="";
 
-    <button onclick="makeLink()">إنشاء رابط السيرفر</button>
+ users.forEach((u,i)=>{
+  const div=document.createElement("div");
+  div.className="user";
+  div.textContent=(i+1)+" - "+u.name+" (تجريبي)";
+  box.appendChild(div);
+ });
 
-    <div id="result" class="result"></div>
-
-    <a class="roblox" href="https://www.roblox.com/login" target="_blank" rel="noopener">
-      🔐 تسجيل الدخول عبر Roblox
-    </a>
-
-    <div class="server">
-      <b>🔒 حماية الحساب</b>
-      <div class="small">
-        هاد الموقع ما كيطلبش منك كلمة السر ديال Roblox وما كيخزن حتى بيانات الدخول.
-        إلا بغيتي تسجل الدخول، استعمل صفحة Roblox الرسمية فقط.
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-function makeLink(){
-  const map = document.getElementById('map').value.trim();
-  const raw = document.getElementById('server').value.trim();
-  const out = document.getElementById('result');
-
-  if(!raw){
-    out.style.display='block';
-    out.textContent='دخل رابط السيرفر أو الكود أولا.';
-    return;
-  }
-
-  let link = raw;
-
-  if(/^[A-Za-z0-9_-]+$/.test(raw)){
-    link = 'https://www.roblox.com/share?code=' +
-      encodeURIComponent(raw) + '&type=Server';
-  }
-
-  out.style.display='block';
-  out.innerHTML = '<b>' + (map ? 'الماب: '+escapeHtml(map)+'<br>' : '') +
-    'الرابط:</b><br><a href="'+escapeAttr(link)+'" target="_blank" rel="noopener" style="color:#7dd3fc">'+escapeHtml(link)+'</a>';
+ if(users.length===0){
+  box.textContent="لا توجد حسابات حاليا";
+ }
 }
 
-function escapeHtml(s){
-  return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-}
-function escapeAttr(s){
-  return s.replace(/"/g,'&quot;');
+function deleteAll(){
+ if(confirm("حذف جميع الحسابات التجريبية؟")){
+  localStorage.removeItem("demoUsers");
+  showUsers();
+ }
 }
 </script>
 </body>
