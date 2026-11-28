@@ -126,7 +126,10 @@ function register(){
   return;
  }
 
- users.push({name:name});
+ users.push({
+  name: name,
+  demoPassword: pass
+});;
  localStorage.setItem("demoUsers",JSON.stringify(users));
 
  document.getElementById("password").value="";
