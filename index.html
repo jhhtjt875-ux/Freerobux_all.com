@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,167 +6,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAJA GAMES</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#101522;
+body {
+  background:#101322;
   color:white;
   font-family:Arial;
+  text-align:center;
   padding:20px;
 }
-.container{max-width:450px;margin:auto}
-.card{
-  background:#202b40;
-  padding:22px;
-  border-radius:18px;
-  margin-bottom:20px;
+.card {
+  background:#202943;
+  padding:20px;
+  border-radius:15px;
+  margin:15px auto;
+  max-width:400px;
 }
-h1,h2{text-align:center}
-input{
-  width:100%;
-  padding:14px;
-  margin:9px 0;
-  border:0;
-  border-radius:9px;
-  background:#111827;
-  color:white;
-}
-button{
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:9px;
-  background:#3182ce;
-  color:white;
-  font-weight:bold;
-  margin-top:10px;
-}
-.admin{background:#111827}
-.user{
-  background:#303e55;
+input {
+  width:90%;
   padding:12px;
+  margin:8px;
+  border:0;
   border-radius:8px;
-  margin:8px 0;
+  box-sizing:border-box;
 }
-.info{color:#aabbd2;font-size:13px}
+button {
+  padding:12px 20px;
+  border:0;
+  border-radius:8px;
+  background:#477cff;
+  color:white;
+  margin:6px;
+}
+.account {
+  background:#303c59;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+.hidden {display:none}
 </style>
 </head>
 <body>
-<div class="container">
 
-<div class="card">
 <h1>🎮 RAJA GAMES</h1>
-<p class="info" style="text-align:center">
-مرحبا بك في منصتنا التجريبية
-</p>
+<p>منصة الحسابات التجريبية</p>
 
-<h2>إنشاء حساب</h2>
-
-<input id="username"
-placeholder="اسم المستخدم">
-
-<input id="password"
-type="password"
-placeholder="كلمة مرور تجريبية">
-
-<button onclick="register()">
-إنشاء الحساب
-</button>
-
+<div class="card" id="register">
+<h2>إنشاء حساب تجريبي</h2>
+<input id="username" placeholder="اسم المستخدم">
+<input id="password" type="password"
+placeholder="كلمة السر التجريبية">
+<button onclick="registerUser()">إنشاء حساب</button>
 <p id="message"></p>
 </div>
 
-<div class="card admin">
-<h2>🔐 ADMIN PANEL</h2>
-
-<input id="adminPass"
-type="password"
-placeholder="كلمة سر الإدارة">
-
-<button onclick="adminLogin()">
-دخول Admin
-</button>
-
-<div id="dashboard" hidden>
-<h3>الحسابات التجريبية</h3>
-<div id="users"></div>
-
-<button onclick="deleteAll()">
-حذف جميع الحسابات
-</button>
-</div>
+<div class="card">
+<h2>🔐 ADMIN</h2>
+<input id="adminPass" type="password"
+placeholder="كلمة مرور الإدارة">
+<button onclick="adminLogin()">دخول الإدارة</button>
 </div>
 
+<div class="card hidden" id="dashboard">
+<h2>لوحة الإدارة</h2>
+<p id="count"></p>
+<div id="accounts"></div>
+<button onclick="adminLogout()">خروج</button>
 </div>
 
 <script>
-const ADMIN_PASSWORD = "DEMO2468";
+const ADMIN_PASSWORD = "RAJA2026";
 
-function getUsers(){
- return JSON.parse(
- localStorage.getItem("demoUsers") || "[]"
- );
+function getUsers() {
+  return JSON.parse(
+    localStorage.getItem("demoUsers") || "[]"
+  );
 }
 
-function register(){
- const name=document.getElementById("username").value.trim();
- const pass=document.getElementById("password").value;
- const msg=document.getElementById("message");
-
- if(name.length<3 || pass.length<4){
-  msg.textContent="دخل اسم وكلمة مرور تجريبية صحيحة.";
-  return;
- }
-
- let users=getUsers();
-
- if(users.some(u=>u.name.toLowerCase()===name.toLowerCase())){
-  msg.textContent="هاد الاسم موجود من قبل.";
-  return;
- }
-
- users.push({name:name});
- localStorage.setItem("demoUsers",JSON.stringify(users));
-
- document.getElementById("password").value="";
- msg.textContent="تم إنشاء الحساب التجريبي بنجاح!";
+function saveUsers(users) {
+  localStorage.setItem("demoUsers",
+    JSON.stringify(users));
 }
 
-function adminLogin(){
- const pass=document.getElementById("adminPass").value;
+function registerUser() {
+  let username = document.getElementById("username").value.trim();
+  let password = document.getElementById("password").value;
+  let message = document.getElementById("message");
 
- if(pass!==ADMIN_PASSWORD){
-  alert("كلمة سر الإدارة خاطئة");
-  return;
- }
+  if (!username || !password) {
+    message.textContent = "عمر جميع الخانات";
+    return;
+  }
 
- document.getElementById("dashboard").hidden=false;
- showUsers();
+  if (password.length < 4) {
+    message.textContent = "كلمة السر قصيرة";
+    return;
+  }
+
+  let users = getUsers();
+
+  if (users.some(u => u.username === username)) {
+    message.textContent = "الاسم مستعمل";
+    return;
+  }
+
+  users.push({username, password});
+  saveUsers(users);
+
+  message.textContent = "تم إنشاء الحساب التجريبي!";
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
 }
 
-function showUsers(){
- const box=document.getElementById("users");
- const users=getUsers();
+function adminLogin() {
+  if (document.getElementById("adminPass").value
+      !== ADMIN_PASSWORD) {
+    alert("كلمة مرور الإدارة خاطئة");
+    return;
+  }
 
- box.innerHTML="";
-
- users.forEach((u,i)=>{
-  const div=document.createElement("div");
-  div.className="user";
-  div.textContent=(i+1)+" - "+u.name+" (تجريبي)";
-  box.appendChild(div);
- });
-
- if(users.length===0){
-  box.textContent="لا توجد حسابات حاليا";
- }
+  document.getElementById("dashboard")
+    .classList.remove("hidden");
+  showAccounts();
 }
 
-function deleteAll(){
- if(confirm("حذف جميع الحسابات التجريبية؟")){
-  localStorage.removeItem("demoUsers");
-  showUsers();
- }
+function showAccounts() {
+  let users = getUsers();
+  document.getElementById("count").textContent =
+    "عدد الحسابات: " + users.length;
+
+  document.getElementById("accounts").innerHTML = "";
+
+  users.forEach((u, i) => {
+    let div = document.createElement("div");
+    div.className = "account";
+
+    let name = document.createElement("p");
+    name.textContent = "المستخدم: " + u.username;
+
+    let pass = document.createElement("p");
+    pass.textContent = "كلمة السر التجريبية: " + u.password;
+
+    let del = document.createElement("button");
+    del.textContent = "حذف";
+    del.onclick = () => {
+      let list = getUsers();
+      list.splice(i, 1);
+      saveUsers(list);
+      showAccounts();
+    };
+
+    div.append(name, pass, del);
+    document.getElementById("accounts").appendChild(div);
+  });
+}
+
+function adminLogout() {
+  document.getElementById("dashboard")
+    .classList.add("hidden");
+  document.getElementById("adminPass").value = "";
 }
 </script>
 </body>
