@@ -11,14 +11,14 @@ body {
   color:white;
   font-family:Arial;
   text-align:center;
-  padding:20px;
+  padding:15px;
 }
 .card {
   background:#202943;
   padding:20px;
   border-radius:15px;
   margin:15px auto;
-  max-width:400px;
+  max-width:420px;
 }
 input {
   width:90%;
@@ -26,15 +26,14 @@ input {
   margin:8px;
   border:0;
   border-radius:8px;
-  box-sizing:border-box;
 }
 button {
-  padding:12px 20px;
+  padding:11px 16px;
   border:0;
   border-radius:8px;
   background:#477cff;
   color:white;
-  margin:6px;
+  margin:5px;
 }
 .account {
   background:#303c59;
@@ -49,49 +48,44 @@ button {
 <body>
 
 <h1>🎮 RAJA GAMES</h1>
-<p>منصة الحسابات التجريبية</p>
+<p>حسابات تجريبية مستقلة</p>
 
-<div class="card" id="register">
+<div class="card">
 <h2>إنشاء حساب تجريبي</h2>
 <input id="username" placeholder="اسم المستخدم">
 <input id="password" type="password"
 placeholder="كلمة السر التجريبية">
-<button onclick="registerUser()">إنشاء حساب</button>
+<button onclick="registerUser()">تسجيل</button>
 <p id="message"></p>
 </div>
 
 <div class="card">
 <h2>🔐 ADMIN</h2>
 <input id="adminPass" type="password"
-placeholder="كلمة مرور الإدارة">
-<button onclick="adminLogin()">دخول الإدارة</button>
+placeholder="كود الأدمن">
+<button onclick="adminLogin()">دخول</button>
 </div>
 
 <div class="card hidden" id="dashboard">
 <h2>لوحة الإدارة</h2>
-<p id="count"></p>
+<h3 id="count"></h3>
 <div id="accounts"></div>
 <button onclick="adminLogout()">خروج</button>
 </div>
 
 <script>
-const ADMIN_PASSWORD = "bro11";
-
 function getUsers() {
-  return JSON.parse(
-    localStorage.getItem("demoUsers") || "[]"
-  );
+  return JSON.parse(localStorage.getItem("demoUsers") || "[]");
 }
 
 function saveUsers(users) {
-  localStorage.setItem("demoUsers",
-    JSON.stringify(users));
+  localStorage.setItem("demoUsers", JSON.stringify(users));
 }
 
 function registerUser() {
-  let username = document.getElementById("username").value.trim();
-  let password = document.getElementById("password").value;
-  let message = document.getElementById("message");
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
 
   if (!username || !password) {
     message.textContent = "عمر جميع الخانات";
@@ -103,14 +97,18 @@ function registerUser() {
     return;
   }
 
-  let users = getUsers();
+  const users = getUsers();
 
   if (users.some(u => u.username === username)) {
     message.textContent = "الاسم مستعمل";
     return;
   }
 
-  users.push({username, password});
+  users.push({
+    username: username,
+    password: password
+  });
+
   saveUsers(users);
 
   message.textContent = "تم إنشاء الحساب التجريبي!";
@@ -119,53 +117,66 @@ function registerUser() {
 }
 
 function adminLogin() {
-  if (document.getElementById("adminPass").value
-      !== ADMIN_PASSWORD) {
-    alert("كلمة مرور الإدارة خاطئة");
+  const code = document.getElementById("adminPass").value;
+
+  if (code !== "bro11") {
+    alert("كود الأدمن خاطئ");
     return;
   }
 
-  document.getElementById("dashboard")
-    .classList.remove("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
   showAccounts();
 }
 
 function showAccounts() {
-  let users = getUsers();
+  const users = getUsers();
+  const container = document.getElementById("accounts");
+
   document.getElementById("count").textContent =
     "عدد الحسابات: " + users.length;
 
-  document.getElementById("accounts").innerHTML = "";
+  container.replaceChildren();
 
-  users.forEach((u, i) => {
-    let div = document.createElement("div");
-    div.className = "account";
+  users.forEach((user, index) => {
+    const card = document.createElement("div");
+    card.className = "account";
 
-    let name = document.createElement("p");
-    name.textContent = "المستخدم: " + u.username;
+    const name = document.createElement("p");
+    name.textContent = "اسم الحساب: " + user.username;
 
-    let pass = document.createElement("p");
-    pass.textContent = "كلمة السر التجريبية: " + u.password;
+    const password = document.createElement("p");
+    password.textContent = "كلمة السر: ••••••••";
 
-    let del = document.createElement("button");
-    del.textContent = "حذف";
+    const show = document.createElement("button");
+    show.textContent = "إظهار كلمة السر";
+
+    show.onclick = () => {
+      password.textContent =
+        password.textContent.includes("••")
+        ? "كلمة السر التجريبية: " + user.password
+        : "كلمة السر: ••••••••";
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "حذف الحساب";
+
     del.onclick = () => {
-      let list = getUsers();
-      list.splice(i, 1);
+      const list = getUsers();
+      list.splice(index, 1);
       saveUsers(list);
       showAccounts();
     };
 
-    div.append(name, pass, del);
-    document.getElementById("accounts").appendChild(div);
+    card.append(name, password, show, del);
+    container.appendChild(card);
   });
 }
 
 function adminLogout() {
-  document.getElementById("dashboard")
-    .classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
   document.getElementById("adminPass").value = "";
 }
 </script>
+
 </body>
 </html>
