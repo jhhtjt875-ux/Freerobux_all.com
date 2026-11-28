@@ -1,55 +1,37 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RAJA GAMES</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#101522;
-  color:white;
-  font-family:Arial;
-  padding:20px;
+ margin:0;padding:20px;background:#080e1b;
+ color:white;font-family:Arial
 }
-.container{max-width:450px;margin:auto}
+.container{max-width:440px;margin:auto}
 .card{
-  background:#202b40;
-  padding:22px;
-  border-radius:18px;
-  margin-bottom:20px;
+ background:#18243a;padding:22px;
+ border-radius:17px;margin-bottom:22px;
+ border:1px solid #30425d
 }
 h1,h2{text-align:center}
-input{
-  width:100%;
-  padding:14px;
-  margin:9px 0;
-  border:0;
-  border-radius:9px;
-  background:#111827;
-  color:white;
+input,button{
+ width:100%;padding:14px;margin:9px 0;
+ border:0;border-radius:9px
 }
-button{
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:9px;
-  background:#3182ce;
-  color:white;
-  font-weight:bold;
-  margin-top:10px;
-}
-.admin{background:#111827}
+input{background:#0b1424;color:white}
+button{background:#2589ed;color:white;font-weight:bold}
+.small{color:#a9bad0;font-size:13px;line-height:1.6}
 .user{
-  background:#303e55;
-  padding:12px;
-  border-radius:8px;
-  margin:8px 0;
+ background:#273751;padding:13px;
+ border-radius:10px;margin:10px 0;
+ overflow-wrap:anywhere
 }
-.info{color:#aabbd2;font-size:13px}
+.admin{margin-top:100px;background:#101827}
+.danger{background:#bd3545}
 </style>
 </head>
 <body>
@@ -57,120 +39,139 @@ button{
 
 <div class="card">
 <h1>🎮 RAJA GAMES</h1>
-<p class="info" style="text-align:center">
-مرحبا بك في منصتنا التجريبية
+<p class="small" style="text-align:center">
+منصة الحسابات التجريبية
 </p>
 
-<h2>إنشاء حساب</h2>
+<h2>👤 اسم المستخدم الوهمي</h2>
+<input id="username" placeholder="اسم المستخدم">
 
-<input id="username"
-placeholder="اسم المستخدم">
+<h2>🔑 كلمة المرور الوهمية</h2>
+<input id="password" type="password"
+placeholder="كلمة المرور">
 
-<input id="password"
-type="password"
-placeholder="كلمة مرور تجريبية">
+<p class="small">
+تنبيه: استعمل بيانات اختبار فقط. كلمة المرور التي يولدها الموقع ستظهر للزائر والأدمن.
+</p>
 
-<button onclick="register()">
-إنشاء الحساب
-</button>
-
-<p id="message"></p>
+<button onclick="register()">إنشاء الحساب</button>
+<p id="message" class="small"></p>
+<p id="generated" class="small"></p>
 </div>
 
 <div class="card admin">
 <h2>🔐 ADMIN PANEL</h2>
-
-<input id="adminPass"
-type="password"
-placeholder="كلمة سر الإدارة">
-
-<button onclick="adminLogin()">
-دخول Admin
-</button>
+<input id="adminPass" type="password"
+placeholder="كود الأدمن">
+<button onclick="adminLogin()">دخول الأدمن</button>
 
 <div id="dashboard" hidden>
-<h3>الحسابات التجريبية</h3>
+<hr>
+<h2>📋 الحسابات التجريبية</h2>
+<p id="count" class="small"></p>
 <div id="users"></div>
-
-<button onclick="deleteAll()">
+<button class="danger" onclick="deleteAll()">
 حذف جميع الحسابات
 </button>
 </div>
 </div>
-
 </div>
 
 <script>
-const ADMIN_PASSWORD = "DEMO2468";
+const ADMIN_PASSWORD="RAJA2026";
 
 function getUsers(){
- return JSON.parse(
- localStorage.getItem("demoUsers") || "[]"
- );
+try{
+return JSON.parse(localStorage.getItem("rajaDemo")||"[]");
+}catch(e){return []}
 }
 
 function register(){
- const name=document.getElementById("username").value.trim();
- const pass=document.getElementById("password").value;
- const msg=document.getElementById("message");
+const name=document.getElementById("username").value.trim();
+const msg=document.getElementById("message");
+const output=document.getElementById("generated");
 
- if(name.length<3 || pass.length<4){
-  msg.textContent="دخل اسم وكلمة مرور تجريبية صحيحة.";
-  return;
- }
+if(name.length<3){
+msg.textContent="اسم المستخدم خاصو 3 حروف على الأقل.";
+return;
+}
 
- let users=getUsers();
+let users=getUsers();
 
- if(users.some(u=>u.name.toLowerCase()===name.toLowerCase())){
-  msg.textContent="هاد الاسم موجود من قبل.";
-  return;
- }
+if(users.some(u=>u.name.toLowerCase()===name.toLowerCase())){
+msg.textContent="الاسم موجود من قبل.";
+return;
+}
 
- users.push({
-  name: name,
-  demoPassword: pass
-});;
- localStorage.setItem("demoUsers",JSON.stringify(users));
+// إنشاء كلمة مرور تجريبية مستقلة
+const demoPassword="DEMO-"+Math.random()
+.toString(36).slice(2,10).toUpperCase();
 
- document.getElementById("password").value="";
- msg.textContent="تم إنشاء الحساب التجريبي بنجاح!";
+users.push({name:name,demoPassword:demoPassword});
+localStorage.setItem("rajaDemo",JSON.stringify(users));
+
+msg.textContent="تم إنشاء الحساب التجريبي!";
+output.textContent="كلمة المرور التجريبية المولدة: "+demoPassword;
+
+document.getElementById("username").value="";
+document.getElementById("password").value="";
+
+if(!document.getElementById("dashboard").hidden)showUsers();
 }
 
 function adminLogin(){
- const pass=document.getElementById("adminPass").value;
-
- if(pass!==ADMIN_PASSWORD){
-  alert("كلمة سر الإدارة خاطئة");
-  return;
- }
-
- document.getElementById("dashboard").hidden=false;
- showUsers();
+if(document.getElementById("adminPass").value!==ADMIN_PASSWORD){
+alert("كود الأدمن خاطئ!");
+return;
+}
+document.getElementById("dashboard").hidden=false;
+showUsers();
 }
 
 function showUsers(){
- const box=document.getElementById("users");
- const users=getUsers();
+const users=getUsers();
+const box=document.getElementById("users");
+box.innerHTML="";
+document.getElementById("count").textContent=
+"عدد الحسابات: "+users.length;
 
- box.innerHTML="";
+if(!users.length){
+box.textContent="لا توجد حسابات حاليا.";
+return;
+}
 
- users.forEach((u,i)=>{
-  const div=document.createElement("div");
-  div.className="user";
-  div.textContent=(i+1)+" - "+u.name+" (تجريبي)";
-  box.appendChild(div);
- });
+users.forEach((u,i)=>{
+const div=document.createElement("div");
+div.className="user";
 
- if(users.length===0){
-  box.textContent="لا توجد حسابات حاليا";
- }
+const name=document.createElement("p");
+name.textContent="اسم المستخدم الوهمي: "+u.name;
+
+const pass=document.createElement("p");
+pass.textContent="كلمة المرور التجريبية: "+u.demoPassword;
+
+div.append(name,pass);
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="حذف الحساب";
+del.onclick=()=>{
+let updated=getUsers();
+updated.splice(i,1);
+localStorage.setItem("rajaDemo",JSON.stringify(updated));
+showUsers();
+};
+
+div.appendChild(del);
+box.appendChild(div);
+});
 }
 
 function deleteAll(){
- if(confirm("حذف جميع الحسابات التجريبية؟")){
-  localStorage.removeItem("demoUsers");
-  showUsers();
- }
+if(confirm("حذف جميع الحسابات؟")){
+localStorage.removeItem("rajaDemo");
+showUsers();
+}
 }
 </script>
 </body>
